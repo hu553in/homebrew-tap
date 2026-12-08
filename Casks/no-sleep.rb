@@ -1,6 +1,6 @@
 cask "no-sleep" do
-  version "0.1.0"
-  sha256 "cda66ba2575bb6435d8f007a10c45794798cf4d9b22c0bf85ec10d7951f8db31"
+  version "0.2.0"
+  sha256 "6c1cabc8d43a64e00d4fece98faeff6582c61dd31e12b51192265ed241c2e2bd"
 
   url "https://github.com/hu553in/no-sleep/releases/download/v#{version}/NoSleep-macos-arm64.zip"
   name "NoSleep"

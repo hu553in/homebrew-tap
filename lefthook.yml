@@ -13,4 +13,4 @@ commit-msg:
 
 pre-commit:
   jobs:
-    - run: ruby -c Casks/skill-issue.rb
+    - run: for cask in Casks/*.rb; do ruby -c "$cask" || exit 1; done

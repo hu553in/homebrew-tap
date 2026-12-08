@@ -29,7 +29,17 @@ jobs:
           key: macos-26-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
           restore-keys: macos-26-rubygems-
 
-      - name: Audit Skill Issue cask
+      - name: Audit casks
         env:
           TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
-        run: brew audit --cask --online "$TAP_NAME/skill-issue"
+        run: |
+          shopt -s nullglob
+          casks=()
+          for cask in "$(brew --repository "$TAP_NAME")"/Casks/*.rb; do
+            casks+=("$TAP_NAME/$(basename "$cask" .rb)")
+          done
+          if ((${#casks[@]} == 0)); then
+            echo "No casks found in $TAP_NAME" >&2
+            exit 1
+          fi
+          brew audit --cask --online "${casks[@]}"

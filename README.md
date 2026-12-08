@@ -1,12 +1,13 @@
 # hu553in Tap
 
-## Install Skill Issue
+## Casks
 
-Skill Issue requires an Apple silicon Mac running macOS Tahoe 26 or later.
-
-```sh
-brew install --cask hu553in/tap/skill-issue
-```
+- [NoSleep](https://github.com/hu553in/no-sleep): `brew install --cask hu553in/tap/no-sleep`
+  (Apple silicon, macOS 13 Ventura or later)
+- [Skill Issue](https://github.com/hu553in/skill-issue): `brew install --cask hu553in/tap/skill-issue`
+  (Apple silicon, macOS 26 Tahoe or later)
+- [T3Usage](https://github.com/hu553in/t3-usage): `brew install --cask hu553in/tap/t3-usage`
+  (Apple silicon, macOS 13 Ventura or later)
 
 ## Development
 

@@ -34,10 +34,24 @@ jobs:
           TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
         run: |
           shopt -s nullglob
+          tap_repo="$(brew --repository "$TAP_NAME")"
           casks=()
-          for cask in "$(brew --repository "$TAP_NAME")"/Casks/*.rb; do
-            casks+=("$TAP_NAME/$(basename "$cask" .rb)")
-          done
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            base_diff=(git -C "$tap_repo" -c core.quotePath=false diff --name-only "origin/$GITHUB_BASE_REF...HEAD")
+            changed="$("${base_diff[@]}" --diff-filter=d -- 'Casks/*.rb')"
+            if [[ -n "$changed" ]]; then
+              while IFS= read -r cask; do
+                casks+=("$TAP_NAME/$(basename "$cask" .rb)")
+              done <<< "$changed"
+            elif [[ -n "$("${base_diff[@]}" -- 'Casks/*.rb')" ]]; then
+              exit 0
+            fi
+          fi
+          if ((${#casks[@]} == 0)); then
+            for cask in "$tap_repo"/Casks/*.rb; do
+              casks+=("$TAP_NAME/$(basename "$cask" .rb)")
+            done
+          fi
           if ((${#casks[@]} == 0)); then
             echo "No casks found in $TAP_NAME" >&2
             exit 1

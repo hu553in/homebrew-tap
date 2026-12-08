@@ -1,6 +1,6 @@
 cask "t3-usage" do
-  version "0.1.0"
-  sha256 "e501246627d4b875751fae38c4645181bdf359ee11f411f3826113d9c79cfe4a"
+  version "0.2.0"
+  sha256 "623c1edfa6c8b9655149cdba501d78d53576fc4370679e30185af4282d14625a"
 
   url "https://github.com/hu553in/t3-usage/releases/download/v#{version}/T3Usage-macos-arm64.zip"
   name "T3Usage"

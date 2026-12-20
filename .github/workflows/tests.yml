@@ -5,34 +5,47 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
-permissions: {}
-
-defaults:
-  run:
-    shell: bash -xeuo pipefail {0}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - uses: hu553in/repo-ops/.github/actions/setup-tools@main
+        with:
+          lefthook: 'true'
+      - run: make check
+
   cask-audit:
     runs-on: macos-26
     permissions:
       contents: read
     steps:
-      - name: Set up Homebrew
-        id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@2026.11.23.1
-
-      - name: Cache Homebrew Bundler RubyGems
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@2026.12.16.1
+      - uses: actions/cache@v6
         with:
           path: ${{ steps.set-up-homebrew.outputs.gems-path }}
-          key: macos-26-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
-          restore-keys: macos-26-rubygems-
-
+          key: rubygems|${{ runner.os }}|${{ steps.set-up-homebrew.outputs.gems-hash }}
+          restore-keys: |
+            rubygems|${{ runner.os }}|
       - name: Audit casks
         env:
           TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
         run: |
+          set -euo pipefail
           shopt -s nullglob
           tap_repo="$(brew --repository "$TAP_NAME")"
           casks=()

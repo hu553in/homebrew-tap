@@ -1,4 +1,4 @@
-name: brew bump
+name: Brew bump
 
 on:
   push:
@@ -9,12 +9,11 @@ on:
   schedule:
     # Every day at 23:30 UTC
     - cron: 30 23 * * *
+  workflow_dispatch:
 
-permissions: {}
-
-defaults:
-  run:
-    shell: bash -xeuo pipefail {0}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   autobump:
@@ -23,30 +22,26 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - name: Set up Homebrew
-        id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@2026.11.23.1
-
-      - name: Set up git
-        id: git_setup
-        uses: Homebrew/actions/git-user-config@2026.11.23.1
-
-      - name: Bump casks
-        env:
-          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git_setup.outputs.name }}
-          HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git_setup.outputs.email }}
+      - id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@2026.12.16.1
+      - id: git-setup
+        uses: Homebrew/actions/git-user-config@2026.12.16.1
+      - env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git-setup.outputs.name }}
+          HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git-setup.outputs.email }}
           TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
         run: brew bump --no-fork --open-pr --tap="$TAP_NAME"
-
       - name: Assign update pull requests
-        if: ${{ !cancelled() }}
+        if: '!cancelled()'
         env:
           GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           pull_requests="$(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" \
             --jq '.[] | select(.head.ref | startswith("bump-")) | .number')"
-          for pull_request in $pull_requests; do
+          while IFS= read -r pull_request; do
+            [[ -z "$pull_request" ]] && continue
             gh pr edit "$pull_request" --add-assignee "${GH_REPO%%/*}"
-          done
+          done <<<"$pull_requests"

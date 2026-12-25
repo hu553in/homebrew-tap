@@ -11,6 +11,11 @@
 - [T3Usage](https://github.com/hu553in/t3-usage): `brew install --cask hu553in/tap/t3-usage` (Apple
   silicon, macOS 13 Ventura or later)
 
+## Formulas
+
+- [Garrote](https://github.com/hu553in/garrote): `brew install hu553in/tap/garrote` (Apple silicon
+  macOS, Linux x86-64)
+
 ## Development
 
 Requires Make, Bun, `lefthook`, `actionlint`, `cog`, and Ruby.

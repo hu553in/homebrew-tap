@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   autobump:
-    runs-on: macos-26
+    runs-on: nomac
     permissions:
       contents: write
       pull-requests: write

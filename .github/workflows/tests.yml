@@ -29,7 +29,7 @@ jobs:
       - run: make check
 
   audit:
-    runs-on: macos-26
+    runs-on: nomac
     permissions:
       contents: read
     steps:

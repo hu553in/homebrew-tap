@@ -1,6 +1,6 @@
 # hu553in tap
 
-[![Homebrew cask audit](https://github.com/hu553in/homebrew-tap/actions/workflows/tests.yml/badge.svg)](https://github.com/hu553in/homebrew-tap/actions/workflows/tests.yml)
+[![Homebrew audit](https://github.com/hu553in/homebrew-tap/actions/workflows/tests.yml/badge.svg)](https://github.com/hu553in/homebrew-tap/actions/workflows/tests.yml)
 
 ## Casks
 
@@ -23,7 +23,8 @@ make check
 Run `make check-fix` to apply supported fixes before rerunning checks (or `make check-static-fix`,
 as used by the pre-commit hook).
 
-On automated bump pull requests, select **Approve workflows to run** to start the cask audit.
+On automated bump pull requests, select **Approve workflows to run** to start the cask and formula
+audit.
 
 ## License
 

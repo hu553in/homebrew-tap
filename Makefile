@@ -5,7 +5,7 @@ SHELL := /bin/bash -euo pipefail
 .PHONY: lint
 lint:
 	bun fmt --check
-	for cask in Casks/*.rb; do [ -e "$$cask" ] || continue; ruby -c "$$cask"; done
+	for file in Casks/*.rb Formula/*.rb; do [ -e "$$file" ] || continue; ruby -c "$$file"; done
 
 .PHONY: lint-fix
 lint-fix:

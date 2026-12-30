@@ -16,8 +16,8 @@
 
 ## Formulas
 
-- [Garrote](https://github.com/hu553in/garrote): `brew install hu553in/tap/garrote` (Apple silicon,
-  macOS 15 Sequoia or later; Linux x86-64 with glibc)
+- [Garrote](https://github.com/hu553in/garrote): `brew install hu553in/tap/garrote` (macOS 15+ on
+  Apple silicon, Linux x86-64 or arm64 with glibc 2.36+)
 
 ## Development
 

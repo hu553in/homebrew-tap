@@ -73,6 +73,10 @@ jobs:
           fi
           if ((${#formulas[@]} > 0)); then
             brew audit --formula --online "${formulas[@]}" || status=1
-            brew audit --formula --online --os=linux --arch=intel "${formulas[@]}" || status=1
+            brew audit --formula --online --os=linux --arch=all "${formulas[@]}" || status=1
+            if [[ "$GITHUB_EVENT_NAME" == push && "$status" == 0 ]]; then
+              brew install --formula "${formulas[@]}"
+              brew test "${formulas[@]}"
+            fi
           fi
           exit "$status"

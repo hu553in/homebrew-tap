@@ -23,13 +23,13 @@ jobs:
       pull-requests: write
     steps:
       - id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@2026.12.16.1
+        uses: Homebrew/actions/setup-homebrew@2026.12.28.1
       - id: git-setup
-        uses: Homebrew/actions/git-user-config@2026.12.16.1
+        uses: Homebrew/actions/git-user-config@2026.12.28.1
       - env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
-          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git-setup.outputs.name }}
           HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git-setup.outputs.email }}
+          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git-setup.outputs.name }}
           TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
         run: brew bump --no-fork --open-pr --tap="$TAP_NAME"
       - name: Assign update pull requests

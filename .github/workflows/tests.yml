@@ -34,7 +34,7 @@ jobs:
       contents: read
     steps:
       - id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@2026.12.16.1
+        uses: Homebrew/actions/setup-homebrew@2026.12.28.1
       - uses: actions/cache@v6
         with:
           path: ${{ steps.set-up-homebrew.outputs.gems-path }}
@@ -46,49 +46,33 @@ jobs:
           TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
         run: |
           set -euo pipefail
-          shopt -s nullglob
           tap_repo="$(brew --repository "$TAP_NAME")"
+          paths=('Casks/*.rb' 'Formula/*.rb')
+          files=''
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            files="$(git -C "$tap_repo" diff --name-only --no-renames "origin/$GITHUB_BASE_REF...HEAD" -- "${paths[@]}")"
+          fi
+          if [[ -z "$files" ]]; then
+            files="$(git -C "$tap_repo" ls-files -- "${paths[@]}")"
+            : "${files:?No casks or formulas found in $TAP_NAME}"
+          fi
           casks=()
           formulas=()
-          pr_scoped=false
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            base_diff=(git -C "$tap_repo" -c core.quotePath=false diff --name-only "origin/$GITHUB_BASE_REF...HEAD")
-            if [[ -n "$("${base_diff[@]}" -- 'Casks/*.rb' 'Formula/*.rb')" ]]; then
-              pr_scoped=true
-              changed_casks="$("${base_diff[@]}" --diff-filter=d -- 'Casks/*.rb')"
-              if [[ -n "$changed_casks" ]]; then
-                while IFS= read -r cask; do
-                  casks+=("$TAP_NAME/$(basename "$cask" .rb)")
-                done <<< "$changed_casks"
-              fi
-              changed_formulas="$("${base_diff[@]}" --diff-filter=d -- 'Formula/*.rb')"
-              if [[ -n "$changed_formulas" ]]; then
-                while IFS= read -r formula; do
-                  formulas+=("$TAP_NAME/$(basename "$formula" .rb)")
-                done <<< "$changed_formulas"
-              fi
-              if ((${#casks[@]} == 0 && ${#formulas[@]} == 0)); then
-                exit 0
-              fi
-            fi
-          fi
-          if [[ "$pr_scoped" == false ]]; then
-            for cask in "$tap_repo"/Casks/*.rb; do
-              casks+=("$TAP_NAME/$(basename "$cask" .rb)")
-            done
-            for formula in "$tap_repo"/Formula/*.rb; do
-              formulas+=("$TAP_NAME/$(basename "$formula" .rb)")
-            done
-            if ((${#casks[@]} == 0 && ${#formulas[@]} == 0)); then
-              echo "No casks or formulas found in $TAP_NAME" >&2
-              exit 1
-            fi
-          fi
+          while IFS= read -r file; do
+            [[ -f "$tap_repo/$file" ]] || continue
+            token="${file##*/}"
+            case "$file" in
+              Casks/*) casks+=("$TAP_NAME/${token%.rb}") ;;
+              Formula/*) formulas+=("$TAP_NAME/${token%.rb}") ;;
+            esac
+          done <<< "$files"
           status=0
           if ((${#casks[@]} > 0)); then
+            brew style --cask "${casks[@]}" || status=1
             brew audit --cask --online "${casks[@]}" || status=1
           fi
           if ((${#formulas[@]} > 0)); then
             brew audit --formula --online "${formulas[@]}" || status=1
+            brew audit --formula --online --os=linux --arch=intel "${formulas[@]}" || status=1
           fi
           exit "$status"

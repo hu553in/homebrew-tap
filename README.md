@@ -4,6 +4,9 @@
 
 ## Casks
 
+- [GitIDK](https://github.com/hu553in/gitidk): `brew install --cask hu553in/tap/gitidk` (Apple
+  silicon, macOS 14 Sonoma or later, Safari 17.4 or later, Git 2.45 or later). Previewing Markdown
+  images from the index or `HEAD` requires Git 2.51 or later.
 - [NoSleep](https://github.com/hu553in/no-sleep): `brew install --cask hu553in/tap/no-sleep` (Apple
   silicon, macOS 13 Ventura or later)
 - [Skill Issue](https://github.com/hu553in/skill-issue):
@@ -14,11 +17,11 @@
 ## Formulas
 
 - [Garrote](https://github.com/hu553in/garrote): `brew install hu553in/tap/garrote` (Apple silicon,
-  macOS 15 Sequoia or later; Linux x86-64)
+  macOS 15 Sequoia or later; Linux x86-64 with glibc)
 
 ## Development
 
-Requires Make, Bun, `lefthook`, `actionlint`, `cog`, and Ruby.
+Requires Make, Bun, Ruby, `lefthook`, `actionlint`, `shellcheck`, and `cog`.
 
 ```bash
 lefthook install

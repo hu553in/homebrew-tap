@@ -24,24 +24,21 @@ jobs:
     steps:
       - id: set-up-homebrew
         uses: Homebrew/actions/setup-homebrew@2026.12.28.1
-      - id: git-setup
-        uses: Homebrew/actions/git-user-config@2026.12.28.1
-      - env:
-          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
-          HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git-setup.outputs.email }}
-          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git-setup.outputs.name }}
-          TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
-        run: brew bump --no-fork --open-pr --tap="$TAP_NAME"
-      - name: Assign update pull requests
-        if: '!cancelled()'
+      - name: Prepare cask and formula updates
+        id: prepare
         env:
-          GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
         run: |
-          set -euo pipefail
-          pull_requests="$(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" \
-            --jq '.[] | select(.head.ref | startswith("bump-")) | .number')"
-          while IFS= read -r pull_request; do
-            [[ -z "$pull_request" ]] && continue
-            gh pr edit "$pull_request" --add-assignee "${GH_REPO%%/*}"
-          done <<<"$pull_requests"
+          directory="$(mktemp -d "$RUNNER_TEMP/homebrew-proposals.XXXXXX")"
+          echo "directory=$directory" >> "$GITHUB_OUTPUT"
+          status=0
+          for kind in cask formula; do
+            brew bump "--$kind" --tap="$TAP_NAME" --write-pr-to="$directory/$kind" || status=1
+          done
+          exit "$status"
+      - uses: hu553in/repo-ops/.github/actions/publish-homebrew@main
+        if: ${{ !cancelled() && steps.prepare.outputs.directory != '' }}
+        with:
+          directory: ${{ steps.prepare.outputs.directory }}
+          token: ${{ github.token }}

@@ -31,8 +31,8 @@ make check
 Run `make check-fix` to apply supported fixes before rerunning checks (or `make check-static-fix`,
 as used by the pre-commit hook).
 
-On automated bump pull requests, select **Approve workflows to run** to start the cask and formula
-audit.
+On pull requests opened by [Brew bump](.github/workflows/autobump.yml), select **Approve workflows
+to run** to start the audit. Pull requests from release workflows start the audit automatically.
 
 ## License
 

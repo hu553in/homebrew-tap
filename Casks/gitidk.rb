@@ -1,6 +1,6 @@
 cask "gitidk" do
-  version "0.1.0"
-  sha256 "c53f249711c1031608a462b117c0a0a144068d3822878f5cafd5a466d0e5e631"
+  version "0.1.1"
+  sha256 "665ee7a56d730adba09929ae331fa55a93ef7330267176a464f2c30c54978dfa"
 
   url "https://github.com/hu553in/gitidk/releases/download/v#{version}/GitIDK-macos-arm64.zip"
   name "GitIDK"

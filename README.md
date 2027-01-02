@@ -16,20 +16,19 @@
 
 ## Formulas
 
-- [Garrote](https://github.com/hu553in/garrote): `brew install hu553in/tap/garrote` (macOS 15+ on
-  Apple silicon, Linux on [supported architectures](Formula/garrote.rb))
+- [Garrote](https://github.com/hu553in/garrote): `brew install hu553in/tap/garrote` (Apple silicon,
+  macOS 15 Sequoia or later; Linux on [supported architectures](Formula/garrote.rb), static musl)
 
 ## Development
 
-Requires Make, Bun, Ruby, `lefthook`, `actionlint`, `shellcheck`, and `cog`.
+Requires Make, Bun, Ruby, `lefthook`, `actionlint`, and `shellcheck`.
 
 ```bash
-lefthook install
 make check
 ```
 
-Run `make check-fix` to apply supported fixes before rerunning checks (or `make check-static-fix`,
-as used by the pre-commit hook).
+Run `make check-fix` to apply supported fixes before the checks. For optional Git hooks, install
+Cocogitto (`cog`) and run `lefthook install`.
 
 On pull requests opened by [Brew bump](.github/workflows/autobump.yml), select **Approve workflows
 to run** to start the audit. Pull requests from release workflows start the audit automatically.
